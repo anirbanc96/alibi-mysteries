@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c1015">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Play a mystery as the detective or the perpetrator. Follow the evidence through classic novels or turn a story of your own into a game.">
+  <meta property="og:title" content="Alibi · Interactive Mysteries">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://anirbanc96.github.io/alibi-mysteries/">
+  <meta property="og:description" content="Five classic mysteries. Play the detective or the perpetrator in a narrated, interactive comic.">
+  <meta property="og:image" content="https://anirbanc96.github.io/alibi-mysteries/assets/moor.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Alibi · Interactive Mysteries</title>
+  <link rel="icon" href="./assets/print.svg">
+  <link rel="preload" href="./assets/newsreader.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="modulepreload" href="./app.mjs?v=4">
+  <link rel="modulepreload" href="./edition.mjs">
+  <link rel="modulepreload" href="./live.mjs?v=3">
+  <link rel="modulepreload" href="./prologue.mjs">
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./game.css">
+  <link rel="stylesheet" href="./live.css">
+  <link rel="stylesheet" href="./studio.css?v=3">
+  <link rel="stylesheet" href="./comic.css?v=3">
+  <script type="module" src="./start.mjs"></script>
+</head>
+<body>
+  <header id="mast"></header>
+  <main id="main">
+    <section id="loading" aria-live="polite">
+      <img src="./assets/print.svg" width="56" alt="">
+      <h1>Alibi</h1>
+      <p>Opening the case library…</p>
+      <button class="btn outline" hidden>Reload library</button>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div role="status" id="toast"></div>
+  <noscript>Enable JavaScript to play Alibi.</noscript>
+</body>
+</html>

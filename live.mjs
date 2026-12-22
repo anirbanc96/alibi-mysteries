@@ -8,8 +8,10 @@ import {prop} from './props.mjs'
 import {createCamera,mugshot} from './illustrate.mjs?v=3'
 import {worldFor,layout,progress,nearest,dist,clamp} from './journey.mjs?v=3'
 import * as audio from './audio.mjs'
+import {touchLayout,joystick,bindStick} from './touch.mjs'
 
 const bindings={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',w:'up',d:'right',s:'down'}
+const compass='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-6.4 2.6-2.6 6.4 6.4-2.6z" stroke-linejoin="round"/></svg>'
 const bubbleIcon='<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16q2 0 2 2v11q0 2-2 2h-7l-6 4v-4H4q-2 0-2-2V5q0-2 2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10h.01M12 10h.01M17 10h.01" stroke-linecap="round" stroke-width="2.6" stroke="currentColor"/></svg>'
 const door='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 21h18M5 21V4h13v17M6 20l8 2V6L6 4m5 9h.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
 const controls=`<span class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> Move</span><span class="keys"><kbd>E</kbd> Interact</span>`
@@ -36,25 +38,23 @@ export function enterWorld({run,c,save,advance}){
   const main=$('#main')
   main.innerHTML=`<section id="adventure" aria-label="Interactive scene" tabindex="-1">
     <div id="board">
-      <canvas id="stage" aria-hidden="true"></canvas>
+      <div id="view"><canvas id="stage" aria-hidden="true" style="position:absolute"></canvas></div>
       <div id="hotspots"></div>
-      <div id="objective">
+      <div id="scene-info"><div id="objective">
         <div class="folio"><span>Scene ${run.scene+1} / ${track.scenes.length}</span><i></i></div>
         <h1>${esc(s.place)}</h1>
         <div class="mission">${esc(world.goal)}</div>
         <button id="task" title="Walk to the next lead"></button>
       </div>
-      <div class="mistakes"><span>Mistakes</span><div aria-label="${run.mistakes} out of 3">${strikeRow(run.mistakes)}</div></div>
+      <div class="mistakes"><span>Mistakes</span><div aria-label="${run.mistakes} out of 3">${strikeRow(run.mistakes)}</div></div></div>
       <div class="arrival">${esc(world.intro)}</div>
       <div id="story-overlay" aria-live="polite"></div>
     </div>
     <div id="console">
       <div class="identity">${portrait}<div><small>${label(run.role)}</small><strong>${esc(track.name)}</strong></div></div>
-      <button id="action" aria-live="polite"></button>
+      <div class="commands"><button id="action" aria-live="polite"></button></div>
       <div class="move-help">${controls}</div>
-      <div class="touch-pad" aria-label="Movement controls">
-        ${['left','up','down','right'].map((dir,i)=>`<button data-dir="${dir}" aria-label="Move ${dir}">${['←','↑','↓','→'][i]}</button>`).join('')}
-      </div>
+      ${joystick}
     </div>
   </section>`
   const board=$('#board'),stage=$('#stage'),area=$('#adventure'),overlay=$('#story-overlay'),action=$('#action')
@@ -71,6 +71,33 @@ export function enterWorld({run,c,save,advance}){
   let adjustX=null,approachTime=0,speaker=null,speakingUntil=0,stepped=0,decisionIndex=0
   const paused=()=>$('#modal').open||document.hidden
   const playable=()=>targets.filter(a=>a.type!=='exit'||active.complete)
+  const stick=bindStick($('.touch-pad'),bind,{
+    canMove:()=>!dead&&!mode&&!paused(),
+    start(){
+      keys.clear()
+      route=null
+      hideArrival()
+      area.focus({preventScroll:true})
+    },
+    stop(){if(!dead)remember()},
+    nudge(x,y,distance){
+      move(x*distance,y*distance*.56,1/30)
+      remember()
+    }
+  })
+  function arrange(){
+    const info=$('#scene-info'),task=$('#task')
+    if(touchLayout.matches){
+      area.prepend(info)
+      $('.commands').append(task)
+    }else{
+      board.append(info)
+      $('#objective').append(task)
+    }
+    release()
+    update()
+  }
+  bind(touchLayout,'change',arrange)
   function hint(a){
     if(!a)return ''
     if(a.type==='exit')return a.label
@@ -82,13 +109,13 @@ export function enterWorld({run,c,save,advance}){
     active=progress(run,world,s)
     lastHint=''
     const lead=byKey(active.next)
-    const explore=freeInquiry&&!active.complete
+    const explore=touchLayout.matches||freeInquiry&&!active.complete
     $('#task').title=explore?'Choose a person or object':'Walk to the next lead'
-    $('#task').innerHTML=explore?`${icon('pin',16)}<span>Explore scene</span>`:
+    $('#task').innerHTML=explore?`${touchLayout.matches?compass:icon('pin',18)}<span>Explore scene</span>`:
       `${active.complete?door:lead.type==='npc'?bubbleIcon:icon('search',16)}<span>${esc(hint(lead))}</span>`
     for(const a of targets){
       a.found=a.type==='item'&&active.seen.includes(a.i)
-      const target=a.key===active.next&&(!explore||active.seen.length>0)
+      const target=a.key===active.next&&(active.complete||!freeInquiry||active.seen.length>0)
       a.btn.classList.toggle('lead',target)
       a.btn.classList.toggle('known',a.found&&!target)
       a.btn.hidden=a.type==='exit'&&!active.complete
@@ -96,7 +123,7 @@ export function enterWorld({run,c,save,advance}){
       a.btn.innerHTML=`<span class="flag">${a.type==='exit'?door:a.type==='npc'?bubbleIcon:icon(a.found&&!target?'check':'search',18)}<span>${a.type==='exit'?'Exit':esc(cut(a.label))}</span></span>`
     }
     $('.mistakes div').innerHTML=strikeRow(run.mistakes)
-    $('.mistakes div').setAttribute('aria-label',run.mistakes+' of 3')
+    $('.mistakes div').setAttribute('aria-label',run.mistakes+' of 3 mistakes')
     const count=$('.counter')
     if(count)count.textContent=earned(run)+Object.values(run.observed).reduce((v,x)=>v+x.length,0)
   }
@@ -108,7 +135,7 @@ export function enterWorld({run,c,save,advance}){
     $('#hotspots').append(b)
     bind(b,'click',()=>seek(a))
   }
-  update()
+  arrange()
   function remember(){
     run.walk={scene:run.scene,x:player.x,y:player.y,face:player.face}
     run.updated=Date.now()
@@ -116,6 +143,7 @@ export function enterWorld({run,c,save,advance}){
     save()
   }
   function release(){
+    stick.reset()
     if(keys.size&&!dead)remember()
     keys.clear()
   }
@@ -182,7 +210,7 @@ export function enterWorld({run,c,save,advance}){
   function answer(i){
     if(mode!=='decide'||run.failed.includes(i)||run.picked!==null)return
     choose(run,i,track)
-    audio.signal(!i)
+    audio.signal(run.picked===0)
     remember()
     update()
     reply(focus)
@@ -249,6 +277,7 @@ export function enterWorld({run,c,save,advance}){
   }
   function seek(a){
     if(mode||dead)return
+    release()
     area.focus({preventScroll:true})
     hideArrival()
     if(dist(player,a)<=185){route=null;interact(a);return}
@@ -257,7 +286,7 @@ export function enterWorld({run,c,save,advance}){
     approachTime=t;route={x:clamp(targetX,60,1540),y:a.y+20,owner:a}
   }
   function explore(){
-    if(!freeInquiry||active.complete)return seek(byKey(active.next))
+    if(!touchLayout.matches&&(!freeInquiry||active.complete))return seek(byKey(active.next))
     const opts=playable().map((a,i)=>`<button data-walk="${a.key}"><kbd>${i+1}</kbd>${a.type==='npc'?bubbleIcon:icon('search',16)}<span>${esc(hint(a))}</span>${a.found?icon('check',16):''}</button>`).join('')
     closeup('explore',null,`<div class="exchange">
       ${paper(s.place,s.text)}
@@ -266,13 +295,17 @@ export function enterWorld({run,c,save,advance}){
     </div>`)
   }
   bind($('#task'),'click',explore)
-  bind(action,'click',()=>seek(near||byKey(active.next)))
+  const actionTarget=()=>active.complete?byKey('exit'):near||byKey(active.next)
+  bind(action,'click',()=>seek(actionTarget()))
   bind(stage,'click',e=>{
     if(mode)return
+    release()
     area.focus({preventScroll:true})
     const rect=stage.getBoundingClientRect(),f=camera.frame
     const x=(e.clientX-rect.left)/f.ratio+f.x,y=(e.clientY-rect.top)/f.ratio+f.y
-    const hit=playable().find(a=>Math.abs(x-a.x)<85&&y>a.top-35&&y<a.y+12)
+    const radius=touchLayout.matches?Math.max(85,23/f.ratio):85
+    const hit=playable().filter(a=>Math.abs(x-a.x)<radius&&y>a.top-35&&y<a.y+12)
+      .sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0]
     if(hit)return seek(hit)
     approachTime=t;route={x:clamp(x,60,1540),y:clamp(y,back-10,842)}
     hideArrival()
@@ -326,6 +359,7 @@ export function enterWorld({run,c,save,advance}){
       else if(near)interact(near)
       else {$('#task').animate?.([{opacity:.45},{opacity:1}],400)}
     }else if(!mode&&bindings[k]){
+      stick.reset()
       hideArrival();keys.add(bindings[k]);route=null
       area.focus({preventScroll:true})
     }
@@ -335,17 +369,14 @@ export function enterWorld({run,c,save,advance}){
     const dir=bindings[e.key.length===1?e.key.toLowerCase():e.key]
     if(dir&&keys.delete(dir))remember()
   })
-  bind(window,'blur',release)
-  bind(window,'pagehide',remember)
-  for(const btn of area.querySelectorAll('[data-dir]')){
-    bind(btn,'pointerdown',e=>{
-      if(mode)return
-      e.preventDefault();hideArrival()
-      btn.setPointerCapture(e.pointerId)
-      keys.add(btn.dataset.dir);route=null
-    })
-    bind(btn,'lostpointercapture',()=>{keys.delete(btn.dataset.dir);remember()})
+  function suspend(){
+    if(route){route=null;remember()}
+    release()
   }
+  bind(window,'blur',suspend)
+  bind(window,'resize',release)
+  bind(document,'visibilitychange',()=>{if(document.hidden)suspend()})
+  bind(window,'pagehide',()=>{suspend();remember()})
   function move(dx,dy,dt){
     const oldX=player.x,oldY=player.y
     player.x=clamp(player.x+dx,60,1540)
@@ -369,14 +400,14 @@ export function enterWorld({run,c,save,advance}){
     }
   }
   function animate(dt){
-    const fromKeys=keys.size>0
-    const dx=Number(keys.has('right'))-Number(keys.has('left'))
-    const dy=Number(keys.has('down'))-Number(keys.has('up'))
+    const dx=stick.held?stick.x:Number(keys.has('right'))-Number(keys.has('left'))
+    const dy=stick.held?stick.y:Number(keys.has('down'))-Number(keys.has('up'))
     const speed=375*dt
     let moving=false
-    if(!mode&&fromKeys){
+    if(!mode&&(dx||dy)){
       const step=speed/Math.max(1,Math.hypot(dx,dy))
       move(dx*step,dy*step*.56,dt)
+      if(stick.held)stick.moved(step*Math.hypot(dx,dy))
       moving=true
     }else if(!mode&&route){
       const len=Math.hypot(route.x-player.x,route.y-player.y)
@@ -421,11 +452,14 @@ export function enterWorld({run,c,save,advance}){
     }
     if(!mode){
       near=nearest(player,playable(),active.next)
-      const target=near||byKey(active.next)
-      const hintKey=target.key+!!near+active.next
+      const target=actionTarget()
+      const ready=target===near
+      const hintKey=target.key+ready+active.next
       if(lastHint!==hintKey){
-        action.innerHTML=near?`<kbd>E</kbd><span>${esc(hint(target))}</span>`:`${icon('pin',17)}<span>Walk to ${esc(target.type==='exit'?'exit':target.label)}</span>`
-        action.classList.toggle('ready',!!near)
+        const sign=target.type==='exit'?door:target.type==='npc'?bubbleIcon:icon('search',20)
+        const text=ready?(touchLayout.matches&&target.type==='exit'?'Continue':hint(target)):'Walk to '+(target.type==='exit'?'exit':target.label)
+        action.innerHTML=`${ready?(touchLayout.matches?sign:'<kbd>E</kbd>'):icon('pin',19)}<span>${esc(text)}</span>`
+        action.classList.toggle('ready',ready)
         lastHint=hintKey
       }
     }else if(lastHint!=='waiting'){
@@ -439,14 +473,36 @@ export function enterWorld({run,c,save,advance}){
   function markers(){
     if(mode)return
     const {x,y,ratio:r,width:w,height:h}=camera.frame
-    for(const a of playable()){
+    const touch=touchLayout.matches
+    const placed=[]
+    const visible=playable()
+    const edge=a=>(a.x-x)*r<10||(a.x-x)*r>w-10
+    if(touch)visible.sort((a,b)=>Number(edge(a))-Number(edge(b)))
+    for(const a of visible){
       const left=(a.x-x)*r
       let top=(a.top-y)*r
-      if(a.type==='npc'&&left<360&&top<188&&w>=760)top=Math.max(67,top-64)
-      const off=left<10||left>w-10
+      const off=edge(a)
       a.btn.classList.toggle('near',a===near)
       a.btn.classList.toggle('edge',off)
       a.btn.classList.toggle('west',left<w/2)
+      if(touch){
+        // Reserve a finger-sized target for each lead, including those beyond
+        // the camera. Keep labels above their subjects and stack edge icons.
+        const small=h<340||w>h&&h<457
+        a.btn.classList.toggle('compact',small)
+        const radius=off||small||a.type==='item'&&!a.btn.classList.contains('lead')&&a!==near?24:60
+        const cx=clamp(left,radius+3,w-radius-3)
+        let cy=clamp(off?h*.28:top-27,25,h-28)
+        const clear=v=>placed.every(b=>Math.abs(cx-b.x)>=radius+b.radius||Math.abs(v-b.y)>=49)
+        if(!clear(cy)){
+          const options=placed.flatMap(b=>[b.y-50,b.y+50]).filter(v=>v>=24&&v<=h-24&&clear(v))
+          cy=options.sort((a,b)=>Math.abs(a-cy)-Math.abs(b-cy))[0]??cy
+        }
+        placed.push({x:cx,y:cy,radius})
+        a.btn.style.transform=`translate3d(${cx}px,${cy}px,0) translate(-50%,-50%)`
+        continue
+      }
+      if(a.type==='npc'&&left<360&&top<188&&w>=760)top=Math.max(67,top-64)
       const side=Math.min(80,w*.18)
       a.btn.style.transform=`translate3d(${clamp(left,side,w-side)}px,${off?h*.52:clamp(top-9,44,h-50)}px,0) translate(-50%,-100%)`
     }
@@ -456,7 +512,7 @@ export function enterWorld({run,c,save,advance}){
     const dt=last?Math.min(.05,(stamp-last)*.001):0
     last=stamp
     if(paused()){
-      if(keys.size)release()
+      if(keys.size||stick.held)release()
       route=null
     }else{
       t+=dt
@@ -482,6 +538,7 @@ export function enterWorld({run,c,save,advance}){
   raf=requestAnimationFrame(frame)
   return ()=>{
     dead=true
+    release()
     silence()
     controller.abort()
     cancelAnimationFrame(raf)

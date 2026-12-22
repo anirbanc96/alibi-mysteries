@@ -76,6 +76,7 @@ export function intro(c,run,save,finish){
   }
   function controls(){
     toggle.innerHTML=paused?icon('play',15)+' Resume':auto?pauseSvg+' Pause':icon('play',15)+' Auto'
+    toggle.setAttribute('aria-label',paused?'Resume narration and autoplay':auto?'Pause narration and autoplay':'Enable autoplay')
     toggle.setAttribute('aria-pressed',String(auto))
   }
   function display(i){
@@ -131,7 +132,12 @@ export function intro(c,run,save,finish){
       }
     }
     if(face)second.classList.add('portrait-art')
-    bars.forEach((b,j)=>{b.classList.toggle('seen',j<i);b.classList.toggle('here',j===i);b.firstChild.style.width=j<i?'100%':'0%'})
+    bars.forEach((b,j)=>{
+      b.classList.toggle('seen',j<i)
+      b.classList.toggle('here',j===i)
+      b.setAttribute('aria-current',j===i?'step':'false')
+      b.firstChild.style.width=j<i?'100%':'0%'
+    })
     $('#page-count').textContent=(i+1)+' / '+panels.length
     $('#prev').disabled=!i
     next.textContent=isLast?(run.scene?'Return to case':'Enter scene'):'Next panel'
@@ -184,6 +190,21 @@ export function intro(c,run,save,finish){
   bind(toggle,'click',pause)
   bind($('#reread'),'click',()=>{if(!isVoiced())playAgain();display(index)})
   bars.forEach((b,i)=>bind(b,'click',()=>display(i)))
+  // Swipe between panels only. Entering the case still needs an explicit tap.
+  let swipe
+  bind(panel,'pointerdown',e=>{
+    swipe=e.pointerType==='touch'&&e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY,index}:null
+  })
+  bind(panel,'pointercancel',()=>{swipe=null})
+  bind(panel,'pointerup',e=>{
+    const start=swipe
+    swipe=null
+    if(!start||start.id!==e.pointerId||start.index!==index)return
+    const dx=e.clientX-start.x,dy=e.clientY-start.y
+    if(Math.abs(dx)<Math.max(48,Math.abs(dy)*1.7))return
+    const target=index-Math.sign(dx)
+    if(target>=0&&target<panels.length)display(target)
+  })
   bind(document,'visibilitychange',()=>{if(document.hidden&&auto)pause()})
   bind(window,'keydown',e=>{
     if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||$('#modal').open)return

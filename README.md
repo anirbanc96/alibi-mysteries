@@ -8,6 +8,8 @@ Alibi is a static mystery game. The same files run on ChatGPT Sites and under a 
 
 Choose Play Case, then Detective or Perpetrator. Each side opens with a narrated comic. Use Space to pause or resume, Left and Right to change panels, and the replay button to hear a line again. The last panel waits for you to enter the scene. In the first detective scene of The Hound of the Baskervilles, walk left to read the inquest report. Walk right to question Dr Mortimer. You can also consult Watson or examine the walking stick.
 
+- On a phone, swipe across the comic to change panels. Tap Enter scene when you’re ready. You can rotate the phone during play.
+- Drag the brass joystick to walk in any direction, hold a direction to keep moving, or tap it for a step. Tap the ground to walk there. Tap a person, object or marker to approach and interact. The gold button shows the current action. Explore scene lists everyone and everything you can reach, including off-screen leads. Tap replies and scroll through longer conversations.
 - Walk with the arrow keys or WASD. Press E or Space near an object or person. Clicking or tapping a marker also walks your character over and interacts.
 - Talk to a witness directly or inspect either object. Explore scene lists the people and objects in reach. The Q key asks an optional follow-up or tests a theory without costing a mistake. Choose a numbered reply with 1–4, the arrow keys and Enter, or a tap. Multiple tactics can lead to the same discovery. The notebook records the actual choice.
 - Voices and music have separate controls. The pause menu includes Replay prologue. The game includes 210 locally synthesized MP3 clips for the original openings, witness lines and side conversations. It uses browser speech synthesis for additional dialogue, discoveries and imported stories. Available voices and language support vary across devices. Captions remain available throughout.
@@ -40,11 +42,11 @@ Images are stored locally in IndexedDB. They stay on this browser and origin, se
 
 ## Local checks
 
-Run `node check.mjs` with Node 22 or newer. The tests exercise each ending, progress, validation, local reading and simulated AI responses without network requests. For local play, use `python3 -m http.server 7819 --bind 127.0.0.1` and open the resulting URL. The browser requires HTTP or HTTPS for JavaScript modules.
+Run `node check.mjs` with Node 22 or newer. The tests exercise movement controls, interruptions, endings, progress, validation, local reading and simulated AI responses without network requests. For local play, use `python3 -m http.server 7819 --bind 127.0.0.1` and open the resulting URL. The browser requires HTTP or HTTPS for JavaScript modules.
 
 ## GitHub Pages
 
-Serve the repository root with GitHub Pages. Keep the `assets`, `bookfiles` and `voices` directories together with index.html. All game assets and imports use relative paths. The social preview links point to the live site in index.html.
+GitHub Pages serves the repository root on the `gh-pages` branch. To publish a tested update, fast-forward `gh-pages` to `main` and push both branches. Keep the `assets`, `bookfiles` and `voices` directories together with index.html. All game assets and imports use relative paths. The social preview links point to the live site in index.html.
 
 ## Audio
 

@@ -6,7 +6,7 @@ const slow=setTimeout(()=>{
   button.hidden=false
 },10000)
 try{
-  await import('./app.mjs?v=4')
+  await import('./app.mjs?v=5')
 }catch{
   shell.querySelector('p').textContent='Couldn’t load all the case files. Check your connection and try again.'
   button.hidden=false

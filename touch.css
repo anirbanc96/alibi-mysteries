@@ -1,0 +1,225 @@
+/* Touch screens and narrow windows use the same control scheme. */
+.commands,#scene-info{display:contents}
+.touch-tip,.touch-ui .key-tip,.touch-ui #adventure kbd,.touch-ui .move-help{display:none}
+.touch-ui .touch-tip{display:inline}
+.live.touch-ui{
+  --bar:56px;--head:calc(var(--bar) + env(safe-area-inset-top));
+  --inset:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+  -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+.live.touch-ui .headbar{width:100%;padding:env(safe-area-inset-top) var(--inset) 0}
+.live.touch-ui .tools{gap:4px}
+.live.touch-ui .tools :is(.bare,.voice-toggle,.small){
+  min-width:44px;min-height:44px;justify-content:center;margin:0;flex-shrink:0
+}
+.live.touch-ui .tools .small{padding:0 9px;gap:6px}
+.live.touch-ui .playing-title,.touch-ui .tools .rule{display:none}
+@media(max-width:420px){
+  .live.touch-ui .tools{gap:2px}
+  .live.touch-ui .tools .small{font-size:0;gap:0;padding:0 10px}
+  .live.touch-ui .tools .small .counter{font-size:.95rem;margin-left:5px}
+}
+@media(max-width:345px){
+  .live.touch-ui .logo{font-size:1.48rem;gap:4px}
+  .live.touch-ui .logo img{width:21px}
+  .live.touch-ui .tools .small{padding:0 6px}
+}
+
+.touch-ui #adventure{--pad:clamp(110px,31vw,128px);position:relative;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch-ui #scene-info{
+  position:relative;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;
+  background:linear-gradient(130deg,#1e242c,#10151c);border-bottom:1px solid #f3c7814d;
+  padding:12px max(var(--inset),4vw) 11px;line-height:1.32
+}
+.touch-ui #adventure[data-mode]:not([data-mode=""]) :is(#scene-info,#console){display:none}
+.touch-ui #objective,.touch-ui .mistakes{position:static;text-shadow:none;max-width:none}
+.touch-ui #objective{min-width:0;flex:auto}
+.touch-ui .folio{font-size:.72rem;line-height:18px}
+.touch-ui #objective h1{font-size:clamp(1.45rem,6.5vw,1.95rem);margin:5px 0 0;overflow-wrap:anywhere}
+.touch-ui .mission{font-size:.92rem;line-height:1.28;color:#dedbd4;margin-top:4px}
+.touch-ui .mistakes{padding:0;border:0;background:none;position:absolute;top:11px;right:max(var(--inset),4vw)}
+.touch-ui .mistakes span{display:none}
+.touch-ui .mistakes b{height:20px;width:20px}
+.touch-ui .mistakes div{gap:4px}
+.touch-ui #board{isolation:isolate}
+.touch-ui .arrival{bottom:3%;left:4%;max-width:92%;padding:10px 12px 8px;font-size:1rem}
+.touch-ui .target{min-width:46px;min-height:46px;justify-content:center}
+.touch-ui .target .flag span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.touch-ui .target .flag{font-size:.82rem;max-width:118px;white-space:normal;overflow-wrap:anywhere}
+.touch-ui .target svg{flex:none}
+.touch-ui .target.item:not(.lead,.near) .flag span,
+.touch-ui .target.edge .flag span,.touch-ui .target.compact .flag span{display:none}
+.touch-ui .target:is(.item:not(.lead,.near),.edge) .flag{
+  border-radius:50%;width:36px;height:36px;padding:0;border-color:var(--accent)
+}
+.touch-ui .target:not(.lead,.near) .flag{background:#0d141ded;color:#ffe4b4}
+.touch-ui .target:not(.lead,.near,.edge) .flag:after{border-top-color:#0d141ded}
+.touch-ui .target.edge{display:flex}
+.touch-ui .target.compact .flag{max-width:36px;padding-inline:6px}
+.touch-ui .target .flag:after{pointer-events:none}
+html:has(.live #adventure),.live:has(#adventure){overscroll-behavior:none}
+.touch-ui .target.edge.west .flag:after{border-left-color:transparent}
+.touch-ui .target.edge:not(.west) .flag:after{border-right-color:transparent}
+.touch-ui .target[hidden]{display:none}
+.touch-ui .target.known .flag{opacity:.93}
+.touch-ui #console{
+  position:relative;display:grid;grid-template-columns:var(--pad) minmax(0,1fr);
+  grid-template-rows:auto auto;align-content:center;align-items:center;
+  padding:12px max(var(--inset),4vw) max(12px,env(safe-area-inset-bottom));
+  gap:7px clamp(15px,5vw,30px);border-top:1px solid #eec89155;
+  background:linear-gradient(145deg,#1b222b,#0c1118);min-height:0;flex:none
+}
+.touch-ui .identity{grid-column:2;grid-row:1;gap:8px;max-width:none;display:flex}
+.touch-ui .identity :is(.player-art,.icon-portrait){width:34px;height:34px}
+.touch-ui .identity small{display:block;font-size:.62rem;line-height:1.15}
+.touch-ui .identity strong{margin:2px 0 0;font-size:1.14rem;line-height:1.12}
+.touch-ui .commands{grid-column:2;grid-row:2;display:grid;gap:5px;align-items:center}
+.touch-ui #console :is(#action,#task){
+  min-width:0;width:100%;max-width:none;margin:0;padding:6px 10px;display:flex;
+  justify-content:center;align-items:center;text-align:center;font-size:.94rem;line-height:1.17;
+  gap:7px;font-weight:650;border-radius:9px;min-height:46px;overflow-wrap:anywhere
+}
+.touch-ui #console :is(#action,#task) span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.touch-ui #console :is(#action,#task) svg{flex:none}
+.touch-ui #console #action{color:#251a10;background:linear-gradient(#f6d598,#e9b967);border:1px solid #ffdfab;box-shadow:0 2px 0 #946735}
+.touch-ui #console #action.ready{background:linear-gradient(#ffe9b4,#ffcc76);box-shadow:0 2px 0 #ad7329,0 0 18px #ffcd702b}
+.touch-ui #console #task{background:#0d141b77;border-color:#ead4ad4a;color:#f0dfc4;font-weight:540;font-size:.9rem;min-height:44px}
+.touch-ui #console #action:active{background:#ffd383;box-shadow:none}
+.touch-ui #console #task:active{background:#3a3430}
+
+/* A brass centre and four direction buttons share one pointer capture area. */
+.touch-ui .touch-pad{
+  grid-column:1;grid-row:1/3;display:grid;position:relative;place-items:center;
+  width:var(--pad);height:var(--pad);justify-self:center;touch-action:none;
+  border-radius:50%;border:1px solid #e5c18499;
+  background:radial-gradient(circle,#10151c 36%,#1a2029 38%,#111821 63%,#2b3037 66%,#10141b 69%);
+  box-shadow:inset 0 2px 12px #0008,0 2px 6px #0006
+}
+.touch-pad button{
+  display:grid;place-items:center;position:absolute;width:44px;height:44px;border-radius:50%;
+  color:#edd3a6;touch-action:none
+}
+.touch-pad button svg{pointer-events:none}
+.touch-pad [data-dir=up]{top:-4px}
+.touch-pad [data-dir=down]{bottom:-4px}
+.touch-pad [data-dir=down] svg{transform:rotate(180deg)}
+.touch-pad [data-dir=right]{right:-4px}
+.touch-pad [data-dir=right] svg{transform:rotate(90deg)}
+.touch-pad [data-dir=left]{left:-4px}
+.touch-pad [data-dir=left] svg{transform:rotate(-90deg)}
+.thumb{display:grid;place-items:center;pointer-events:none;z-index:1;border-radius:50%;width:40%;aspect-ratio:1;
+  border:1px solid #ffdfac;box-shadow:0 3px 0 #896336,0 4px 9px #000a;
+  background:linear-gradient(150deg,#ffe4b0,#c6904b);transition:transform .12s ease-out}
+.thumb:after{content:'';width:65%;aspect-ratio:1;border-radius:50%;border:1px solid #b78f57;background:linear-gradient(160deg,#bc873d,#ffdf9f)}
+.held .thumb{transition:none;box-shadow:0 1px 0 #896336,0 0 16px #ffce7666}
+.held .thumb:after{background:#f7d18e}
+
+@media(min-width:600px) and (min-height:541px){
+  .touch-ui #console{grid-template-columns:var(--pad) minmax(0,1fr) minmax(192px,31%);grid-template-rows:1fr}
+  .touch-ui .identity{grid-row:1;justify-self:center}
+  .touch-ui .identity strong{font-size:1.38rem}
+  .touch-ui .identity :is(.player-art,.icon-portrait){width:48px;height:48px}
+  .touch-ui .commands{grid-column:3;grid-row:1}
+}
+@media(max-height:710px) and (orientation:portrait){
+  .touch-ui #adventure{--pad:104px}
+  .touch-ui #console{grid-template-rows:auto;row-gap:0;padding-block:9px max(9px,env(safe-area-inset-bottom))}
+  .touch-ui #console .identity{display:none}
+  .touch-ui #scene-info{padding-block:8px}
+  .touch-ui .mistakes{top:7px}
+  .touch-ui #objective h1{font-size:1.31rem}
+  .touch-ui .mission{font-size:.87rem}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .live.touch-ui{--bar:46px}
+  .live.touch-ui .logo{font-size:1.68rem}
+  .live.touch-ui .tools{gap:10px}
+  .live.touch-ui .tools .small,.live.touch-ui .tools .leave{border-color:transparent}
+  /* Keep both thumbs outside the artwork. The board grows into the rails
+     when dialogue, evidence or an ending takes over. */
+  .touch-ui #adventure{
+    display:grid;grid-template-rows:auto minmax(0,1fr);
+    --rail:clamp(108px,16vw,152px);--pad:min(118px,var(--rail) - 10px);
+    grid-template-columns:calc(var(--rail) + env(safe-area-inset-left)) minmax(0,1fr) calc(var(--rail) + env(safe-area-inset-right));
+    background:linear-gradient(#1b222b,#0c1118)
+  }
+  .touch-ui #scene-info{
+    grid-area:1/1/2/-1;align-items:center;padding:7px max(18px,var(--inset));gap:10px
+  }
+  .touch-ui #objective{display:flex;align-items:center;gap:13px}
+  .touch-ui .folio{display:flex;white-space:nowrap;letter-spacing:.05em}
+  .touch-ui .folio i,.touch-ui .mission,.touch-ui .arrival{display:none}
+  .touch-ui #objective h1{font-size:1.33rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .touch-ui .mistakes{position:static}
+  .touch-ui #board{grid-area:2/2/3/3;min-width:0}
+  .touch-ui #adventure[data-mode]:not([data-mode=""]) #board{grid-area:1/1/-1/-1}
+  .touch-ui #console{display:contents}
+  .touch-ui #console .identity{
+    grid-area:2/1/3/2;display:flex;flex-direction:column;align-self:start;gap:4px;
+    margin:14px 3px 0 calc(3px + env(safe-area-inset-left));text-align:center
+  }
+  .touch-ui #console .identity>div{max-width:100%}
+  .touch-ui .identity strong{font-size:1rem;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .touch-ui .identity small{margin:3px 0}
+  .touch-ui .touch-pad{grid-area:2/1/3/2;align-self:end;margin:0 0 max(14px,env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+  .touch-ui .commands{grid-area:2/3/3/4;align-self:end;margin:0 calc(6px + env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 6px;gap:9px}
+  .touch-ui #console :is(#action,#task){flex-direction:column;gap:4px;padding:7px 5px;font-size:.84rem;min-height:54px}
+  .touch-ui #console #action span{-webkit-line-clamp:3}
+  .touch-ui .target .flag span{display:none}
+  .touch-ui .target .flag{width:35px;height:35px;justify-content:center;padding:0}
+  .touch-ui .target.exit .flag{padding:0}
+  .touch-ui .target .flag svg{width:18px;height:18px}
+}
+@media(orientation:landscape) and (max-height:338px){
+  .touch-ui #console .identity{display:none}
+  .touch-ui .touch-pad,.touch-ui .commands{align-self:center;margin-bottom:env(safe-area-inset-bottom)}
+}
+
+/* Only the stick captures a drag. Long exchanges scroll independently. */
+.touch-ui #story-overlay{
+  padding:12px max(var(--inset),3%) max(12px,env(safe-area-inset-bottom));
+  touch-action:pan-y pinch-zoom;overflow:hidden
+}
+.touch-ui #story-overlay>:is(div,section){touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
+.touch-ui #story-overlay :is(.btn,.text,.followup,.responses button){min-height:44px}
+.touch-ui .exchange .choices-heading{gap:3px 12px;margin-block:4px}
+.touch-ui .exchange .responses button{min-width:0;overflow-wrap:anywhere}
+.touch-ui .exchange .responses button span{min-width:0}
+.touch-ui .exchange .responses button svg{flex:none}
+.touch-ui .next-line .btn,.touch-ui .discovery .btn{white-space:normal}
+@media(max-width:360px){
+  .touch-ui .exchange .followup{flex-wrap:wrap}
+  .touch-ui .choices-heading strong{flex-basis:100%}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .touch-ui #story-overlay{padding-block:8px max(8px,env(safe-area-inset-bottom));justify-content:flex-end}
+  .touch-ui #adventure{--conversation:66%}
+  .touch-ui #adventure:is([data-mode=decide],[data-mode=talk],[data-mode=reply],[data-mode=inquiry],[data-mode=look]) #view{right:var(--conversation);left:env(safe-area-inset-left)}
+  .touch-ui #adventure:not([data-mode=explore],[data-mode=ending]) #story-overlay{
+    left:auto;width:var(--conversation);align-items:center;
+    padding-inline:8px max(8px,env(safe-area-inset-right));background:#0a0d12
+  }
+  .touch-ui #story-overlay>:is(.exchange,.discovery){width:100%;padding:12px}
+  .touch-ui #story-overlay .exchange .speech{padding:8px 10px}
+  .touch-ui #story-overlay .discovery{display:block}
+  .touch-ui #story-overlay .evidence-art{width:92px;float:right;margin:18px 0 0 9px}
+  .touch-ui #story-overlay .final-panel{margin:auto}
+  .touch-ui .speech p{font-size:1.05rem}
+  .touch-ui .exchange .responses{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .touch-ui .exchange .responses button{font-size:.91rem}
+}
+
+/* Keep room for the action controls when browser bars reduce the usable height. */
+@media(orientation:landscape) and (max-height:540px) and (min-width:760px) and (min-height:340px){
+  .touch-ui .mission{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:.84rem;color:#cacbd0;border-left:1px solid #fff3;padding-left:13px;margin:0}
+  .touch-ui #objective h1{flex-shrink:0;max-width:44%}
+}
+@media(orientation:landscape) and (max-height:295px){
+  .touch-ui #console :is(#action,#task){min-height:44px;padding:5px;font-size:.79rem}
+  .touch-ui #console :is(#action,#task) svg{display:none}
+  .touch-ui .commands{gap:5px}
+  .touch-ui #scene-info{padding-block:3px}
+  .touch-ui #adventure{--pad:96px}
+  .touch-ui .strip .story-words p{font-size:1rem}
+}

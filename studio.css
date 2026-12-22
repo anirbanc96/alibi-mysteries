@@ -101,3 +101,27 @@ dialog.art-studio{
   .as-head .tabs{gap:18px}
   .as-tools .btn{font-size:.88rem;padding-inline:8px}
 }
+@media(max-width:760px),(orientation:landscape) and (max-width:960px) and (max-height:540px){
+  .as-head{padding-top:8px}
+  .as-head h2{margin-top:6px}
+  .as-head .tabs{gap:clamp(10px,4vw,22px)}
+  .as-back,.as-tools .btn,.as-manage :is(a,button){min-height:44px}
+  .as-manage{margin-top:4px;gap:0 16px}
+  .as-manage a{display:inline-flex;align-items:center}
+  .as-mobile select{min-width:0;max-width:100%;min-height:46px}
+  .art-studio details{margin:16px 0;padding:0}
+  .art-studio summary{padding-block:12px;min-height:46px}
+  .art-studio textarea{margin:0 0 14px;max-height:40dvh}
+}
+@media(orientation:landscape) and (max-width:960px) and (max-height:540px){
+  /* A native picker keeps the dialog to a single scrolling surface. */
+  dialog.art-studio{--as-gap:18px}
+  .as-body{display:block}
+  .as-list{display:none}
+  .as-mobile{display:block}
+  .as-head h2{font-size:1.8rem}
+  .as-head .tabs{margin-top:4px}
+  .as-picker{border:0;background:transparent;padding:12px var(--as-gap) 0}
+  .as-subject.as-cast{grid-template-columns:112px minmax(0,1fr)}
+  .as-subject.as-place{grid-template-columns:36% minmax(0,1fr)}
+}

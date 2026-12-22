@@ -1,14 +1,23 @@
 import {$,esc,icon,pop,close,toast,art,meta,roles,label} from './ui.mjs?v=3'
 import {newRun,earned,key,response} from './engine.mjs?v=3'
-import {enterWorld} from './live.mjs?v=3'
+import {enterWorld} from './live.mjs?v=5'
+import {touchLayout} from './touch.mjs'
 import {prop} from './props.mjs'
 import {worldFor} from './journey.mjs?v=3'
 import {libraryBooks as featured,migrateSave,skipped} from './edition.mjs'
-import {intro} from './prologue.mjs'
+import {intro} from './prologue.mjs?v=5'
 import {badge,toggleVoices,silence} from './voices.mjs'
 import {openStudio,preloadArt,forgetArt} from './studio.mjs'
 import * as audio from './audio.mjs'
 let maker
+
+function controlsLayout(){
+  document.body.classList.toggle('touch-ui',touchLayout.matches)
+}
+controlsLayout()
+touchLayout.addEventListener('change',controlsLayout)
+
+const walkHelp=`<span class="touch-tip">Drag the joystick or tap the ground to walk. Tap a person or clue to interact.</span><span class="key-tip">Use the arrow keys or WASD to walk. Press E near a person or clue.</span>`
 
 
 const getStore=()=> {
@@ -42,7 +51,7 @@ function header() {
   $('#mast').innerHTML=`<div class="wrap headbar">${logo}
   ${page==='game'?`<span class="playing-title">${esc(find(run.id).title)}</span>`:nav}
   <div class="tools">${page==='game'?badge():''}${sound()}<span class="rule"></span>
-  ${page==='game'?`<button data-act="notebook" class="btn small outline">${icon('note',18)}Notebook <span class="counter">${earned(run)}</span></button>
+  ${page==='game'?`<button data-act="notebook" class="btn small outline" aria-label="Notebook">${icon('note',18)}Notebook <span class="counter">${earned(run)}</span></button>
   <button data-act="pause" class="bare leave" title="Pause game" aria-label="Pause game">${icon('menu',23)}</button>`:
   `<button data-act="create" class="btn small create">${icon('plus',19)}Create Case</button><button class="bare burger" data-act="menu" aria-label="Open menu" aria-expanded="false">${icon('menu',24)}</button>`}</div></div>`
 }
@@ -152,12 +161,12 @@ function pickRole(c) {
         <span class="portrait"></span><span class="role-name">${label(role)}</span>
         <span class="desc">${role==='detective'?'Follow the clues and uncover the truth.':'Stay ahead of the investigation.'}</span>
         <span class="role-start">${icon('play',15)}${action}</span></button>`
-    }).join('')}</div><p class="fine">The prologue has spoken dialogue and captions. Then walk with the arrow keys and press E to interact. The perpetrator’s path contains spoilers.</p>`,'pick')
+    }).join('')}</div><p class="fine">The prologue has spoken dialogue and captions. ${walkHelp} The perpetrator’s path contains spoilers.</p>`,'pick')
 }
 function help(){
   pop(`<div class="kicker">Alibi</div><h2 id="dialog-title">How to play</h2><div class="guide">
     <h3>${icon('masked')}Choose a side</h3><p>Open a case and play as the detective or the perpetrator. Each has a separate path through the story. The perpetrator’s path can change the ending.</p>
-    <h3>${icon('search')}Explore the scene</h3><p>Use the arrow keys or WASD to walk. Approach a person or object and press E or Space. You can also click or tap a marker to walk over and interact.</p><h3>${icon('note')}Follow the evidence</h3><p>Follow a witness or inspect either object. Ask a follow-up with Q when available. These questions never cost a mistake. Several approaches may work. Choose with the numbered keys or tap a reply. After a breakthrough, walk to the exit. N opens your notes and Escape pauses the game.</p>
+    <h3>${icon('search')}Explore the scene</h3><p>${walkHelp} Choose a marker to walk over and interact automatically. Explore scene lists people and objects, including those outside the frame.</p><h3>${icon('note')}Follow the evidence</h3><p>Follow a witness or inspect either object. Choose Free inquiry<span class="key-tip"> or press Q</span> to ask a follow-up. These questions never cost a mistake. Several approaches may work. Tap a reply<span class="key-tip"> or use the numbered keys</span>. After a breakthrough, walk to the exit. Open the notebook to review clues. The menu pauses the game.<span class="key-tip"> Use N and Escape for shortcuts.</span></p>
     <h3>${icon('level')}Stay in the game</h3><p>Wrong choices cost one mistake each. After three across the case, your opponent wins. Finish every scene to win.</p>
     <h3>${icon('sound')}Voices and art</h3><p>Pause the prologue to read, replay a panel, or advance at your own pace. Use Voices to mute or enable speech. The in-game menu lets you replay the opening. Open Art Studio in Case Details to add portraits and scenery from your own AI chat.</p>
     <h3>${icon('folder')}Return to a case</h3><p>Progress saves separately for both roles in this browser. Find saved and finished stories in My Cases. Use Create Case to play your own story.</p>
@@ -202,7 +211,7 @@ function pause(){
   const c=find(run.id),s=c[run.role].scenes[run.scene]
   pop(`<div class="kicker">Scene ${run.scene+1} · ${esc(s.place)}</div><h2 id="dialog-title">${esc(s.title)}</h2>
     <p>${esc(s.text)}</p>
-    <p class="fine">Move with the arrow keys or WASD. Press E near a clue or character. You can also click or tap to walk and interact.</p>
+    <p class="fine">${walkHelp} Choose Explore scene to see who and what is nearby.</p>
     <div class="actions"><button data-act="close" class="btn gold">Resume</button><button data-act="mine" class="btn outline">Save &amp; exit</button></div>
     <div class="utilities"><button data-act="prologue">Replay prologue</button><button data-act="restart">Restart role</button><button data-act="roles" data-id="${c.id}">Switch roles</button></div>`)
 }

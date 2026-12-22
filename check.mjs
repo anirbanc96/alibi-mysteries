@@ -89,7 +89,7 @@ try{
   assert.equal(calls[0].body.code_verifier,verifier)
 }finally{globalThis.fetch=orig}
 console.log('Book parsing, Quick Read, JSON validation and mocked generation passed.')
-for(const file of ['index.html','game.css','styles.css','app.mjs','ui.mjs','maker.mjs','audio.mjs','bookfiles/books.mjs']){
+for(const file of ['index.html','game.css','styles.css','touch.css','live.css','live.mjs','touch.mjs','prologue.mjs','app.mjs','ui.mjs','maker.mjs','audio.mjs','bookfiles/books.mjs']){
   const path='./'+file
   const src=readFileSync(path,'utf8')
   for(const match of src.matchAll(/(?:src="|href="|url\(|from '|import\('|new URL\(')(\.\/[a-z0-9./-]+)/gi)){
@@ -232,3 +232,5 @@ assert.equal(worldFor(game,'detective',0).room,'hall')
 assert.equal(cast('Sherlock Holmes','detective',game).hat,'bare')
 assert.ok(promptForChat('example').includes('VISUALS'))
 console.log({panels,inquiries,alternate,clips},'Expanded cases, alternate outcomes, visuals, migrations and voiced scenes verified.')
+
+await import('./check-touch.mjs')
